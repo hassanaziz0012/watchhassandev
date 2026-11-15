@@ -8,6 +8,7 @@ import { PageViewTracker } from '@/components/page-view-tracker';
 import { resolveVideo, videoAssetsExist } from '@/lib/resolve-video';
 import { Keyboard } from 'lucide-react';
 import type { Metadata } from 'next';
+import { cache } from 'react';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -47,18 +48,25 @@ async function fetchSummary(url: string): Promise<string | null> {
   }
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
-  if (!id || hasFileExtension(id)) {
-    notFound();
-  }
-
+// generateMetadata and the page both need this data; cache() makes them share one
+// set of storage requests per page render instead of probing R2 twice.
+const loadVideo = cache(async (id: string) => {
   const video = resolveVideo(id);
   const [exists, summary, customTitle] = await Promise.all([
     videoAssetsExist(video),
     fetchSummary(video.summaryUrl),
     fetchTitle(video.titleUrl),
   ]);
+  return { video, exists, summary, customTitle };
+});
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  if (!id || hasFileExtension(id)) {
+    notFound();
+  }
+
+  const { video, exists, summary, customTitle } = await loadVideo(id);
   if (!exists) {
     notFound();
   }
@@ -107,12 +115,7 @@ export default async function WatchPage({ params }: PageProps) {
     notFound();
   }
 
-  const video = resolveVideo(id);
-  const [exists, summary, customTitle] = await Promise.all([
-    videoAssetsExist(video),
-    fetchSummary(video.summaryUrl),
-    fetchTitle(video.titleUrl),
-  ]);
+  const { video, exists, summary, customTitle } = await loadVideo(id);
   if (!exists) {
     notFound();
   }
@@ -153,7 +156,7 @@ export default async function WatchPage({ params }: PageProps) {
                   className="relative shrink-0 group block"
                 >
                   <Image
-                    src="/hassan.jpg"
+                    src="/hassan-avatar.webp"
                     alt="Hassan Aziz"
                     width={44}
                     height={44}
