@@ -5,6 +5,10 @@
 import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
+  // On Cloudflare Workers, an optional Sentry module tries to compile WebAssembly at
+  // startup, which the runtime forbids. It's harmless, so don't report it as an issue.
+  ignoreErrors: [/Wasm code generation disallowed by embedder/],
+
   dsn: "https://43a96c7aacd0fae21e437a424380a8b8@o4510460628828160.ingest.de.sentry.io/4511979246256208",
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.

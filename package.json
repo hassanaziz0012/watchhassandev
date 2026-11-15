@@ -17,19 +17,22 @@
     "backup:local": "bun scripts/backup_local.ts",
     "videos:list": "bun scripts/list_files.ts",
     "video:delete": "bun scripts/delete_video.ts",
-    "backup:yt": "bun scripts/backup_yt.ts"
+    "backup:yt": "bun scripts/backup_yt.ts",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "1.20.17",
     "@sentry/nextjs": "^10",
     "@vidstack/react": "^0.6.15",
     "googleapis": "^176.0.0",
     "lucide-react": "^1.34.0",
     "marked": "^18.0.11",
-    "next": "16.3.2",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "react-icons": "^5.7.0",
-    "vercel": "^59.6.2"
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -37,9 +40,10 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.162.0"
   },
   "packageManager": "bun@1.3.14",
   "ignoreScripts": [
@@ -47,7 +51,10 @@
     "unrs-resolver"
   ],
   "trustedDependencies": [
+    "@sentry/cli",
+    "esbuild",
     "sharp",
-    "unrs-resolver"
+    "unrs-resolver",
+    "workerd"
   ]
 }

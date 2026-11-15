@@ -2,6 +2,11 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    // The only optimized images are two tiny local assets (pre-resized in /public).
+    // Skipping the optimizer avoids needing the (billable) Cloudflare Images binding.
+    unoptimized: true,
+  },
   async headers() {
     return [
       {
@@ -41,12 +46,6 @@ export default withSentryConfig(nextConfig, {
   tunnelRoute: "/monitoring",
 
   webpack: {
-    // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
-    // See the following for more information:
-    // https://docs.sentry.io/product/crons/
-    // https://vercel.com/docs/cron-jobs
-    automaticVercelMonitors: true,
-
     // Tree-shaking options for reducing bundle size
     treeshake: {
       // Automatically tree-shake Sentry logger statements to reduce bundle size
@@ -54,3 +53,6 @@ export default withSentryConfig(nextConfig, {
     },
   }
 });
+
+// Lets `next dev` access Cloudflare bindings / vars from wrangler.jsonc.
+import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());

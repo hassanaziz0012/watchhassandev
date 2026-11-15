@@ -29,8 +29,14 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deploy (Cloudflare Workers)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The site runs on Cloudflare Workers (free plan) via [OpenNext](https://opennext.js.org/cloudflare), served at `watch.hassandev.me`. Videos are served from the R2 custom domain `media.hassandev.me`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+bun run preview   # build + run locally in the Workers runtime
+bun run deploy    # build + deploy (needs CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID in the environment)
+```
+
+Non-secret vars live in `wrangler.jsonc`. Secrets are set once with `bunx wrangler secret put <NAME>`:
+`GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`.

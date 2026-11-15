@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "watchhassandev",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference service binding required by OpenNext
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "watchhassandev"
+    }
+  ],
+  "routes": [
+    { "pattern": "watch.hassandev.me", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    // Public R2 custom domain that serves the videos
+    "CLOUDFLARE_BUCKET_URL": "media.hassandev.me",
+    "GOOGLE_SHEET_NAME": "Sheet1"
+  }
+  // Secrets (set with `wrangler secret put`): GOOGLE_SHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY
+}

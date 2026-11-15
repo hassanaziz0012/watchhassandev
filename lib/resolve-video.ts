@@ -1,8 +1,10 @@
-const rawBucketUrl = process.env.CLOUDFLARE_BUCKET_URL || '';
-const normalizedBucketUrl = rawBucketUrl && !/^https?:\/\//i.test(rawBucketUrl)
-  ? `https://${rawBucketUrl}`
-  : rawBucketUrl;
-const R2_BASE_URL = normalizedBucketUrl.replace(/\/+$/, '');
+// Public base URL of the R2 bucket that stores the videos (e.g. media.hassandev.me).
+// Read lazily so it picks up the Worker's runtime vars rather than module-load state.
+function getMediaBaseUrl(): string {
+  const raw = (process.env.CLOUDFLARE_BUCKET_URL || '').trim();
+  const normalized = raw && !/^https?:\/\//i.test(raw) ? `https://${raw}` : raw;
+  return normalized.replace(/\/+$/, '');
+}
 
 export interface ResolvedVideo {
   folder: string;
@@ -24,7 +26,7 @@ export function resolveVideo(id: string): ResolvedVideo {
 
   // The id represents the folder name (e.g. {filename}-{uuid})
   const slug = decoded;
-  const folderUrl = `${R2_BASE_URL}/${slug}`;
+  const folderUrl = `${getMediaBaseUrl()}/${slug}`;
   const videoUrl = `${folderUrl}/video.mp4`;
   const thumbnailUrl = `${folderUrl}/thumbnail.png`;
   const vttUrl = `${folderUrl}/chapters.vtt`;
@@ -88,7 +90,7 @@ function isMissingStatus(status: number | null): boolean {
  * Network failures fail open so a storage blip does not hide a real video.
  */
 export async function videoAssetsExist(video: ResolvedVideo): Promise<boolean> {
-  if (!R2_BASE_URL || !video.videoUrl) return false;
+  if (!getMediaBaseUrl() || !video.videoUrl) return false;
 
   let status = await probeUrl(video.videoUrl, 'HEAD');
   if (status === 405 || status === 501 || status === 400) {
