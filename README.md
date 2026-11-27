@@ -40,3 +40,7 @@ bun run deploy    # build + deploy (needs CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCO
 
 Non-secret vars live in `wrangler.jsonc`. Secrets are set once with `bunx wrangler secret put <NAME>`:
 `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`.
+
+## Author
+
+Built by [Hassan Aziz](https://hassandev.me).
