@@ -1,6 +1,6 @@
 ---
 name: publish-loom
-description: Publish a freshly recorded Loom outreach video. Moves the newest recording from ~/Videos into a new folder under ~/Videos/Loom Outreach, renames it raw.mp4 (keeping its mistakes file), cuts out any mistakes the user gives ranges for, runs the Phantom processing pipeline, uploads the result to watch.hassandev.me, and reports the watch link plus any issues. Use when the user says they just recorded a video (or a Loom) and wants it processed, uploaded, or published.
+description: Publish a freshly recorded Loom outreach video. Asks the user which exact recording in ~/Videos to use (never assumes the newest), moves it into a new folder under ~/Videos/Loom Outreach, renames it raw.mp4 (keeping its mistakes file), cuts out any mistakes the user gives ranges for, runs the Phantom processing pipeline, uploads the result to watch.hassandev.me, and reports the watch link plus any issues. Use when the user says they just recorded a video (or a Loom) and wants it processed, uploaded, or published.
 ---
 
 # Publish a Loom outreach video
@@ -34,10 +34,10 @@ Run:
 ls -lt --time-style=+'%Y-%m-%d %H:%M' ~/Videos/*.mp4 ~/Videos/*.mkv ~/Videos/*.txt 2>/dev/null | head -10
 ```
 
-- The newest `.mp4`/`.mkv` at the top is the recording. OBS names files by date and time, for example `2026-10-18 14-05-13.mp4`.
+- The newest recording is NOT necessarily the one the user means. Never assume the top file. OBS names files by date and time, for example `2026-10-18 14-05-13.mp4`.
 - If there are no recordings: **STOP** and tell the user no recording was found in `~/Videos`.
-- If the user identified the recording by clock time, pick the file whose name contains that time as `HH-MM` (24-hour, e.g. 1:18 pm is `13-18`). If more than one file matches that minute, or none, **STOP** and ask which one to use.
-- If the user did not identify a recording and the top two recordings were both modified within a few minutes of each other, **STOP** and ask the user which one to use.
+- If the user already identified the exact recording (a full file name, or a clock time), pick the file whose name contains that time as `HH-MM` (24-hour, e.g. 1:18 pm is `13-18`). If more than one file matches that minute, or none, **STOP** and ask which one to use.
+- Otherwise, **STOP and ask the user which exact video they mean**, even if only one recording looks new. Show a numbered list of the recordings from the listing above (file name, modified time, and size via `ls -lh`), newest first, and wait for them to pick one by number, name, or clock time. Do not continue until they answer.
 - Only look at files directly inside `~/Videos`. Never take files from subfolders.
 - Check the file is not still being recorded: `fuser ~/Videos/*.mp4 2>&1`. If it prints a process id for the file you picked, **STOP** and tell the user it is still recording.
 
