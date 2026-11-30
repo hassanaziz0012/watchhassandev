@@ -4,12 +4,14 @@ import path from 'path';
 import os from 'os';
 import crypto from 'crypto';
 import { execSync } from 'child_process';
+import { compressVideo, resolveCompressMode } from './lib/compress_video';
 
 const args = process.argv.slice(2);
 let inputFile: string | undefined;
 let destArg: string | undefined;
 let customThumbArg: string | undefined;
 let customTitleArg: string | undefined;
+let localCompress = false;
 
 const positionalArgs: string[] = [];
 
@@ -33,8 +35,10 @@ for (let i = 0; i < args.length; i++) {
     customTitleArg = args[i];
   } else if (arg.startsWith('--title=')) {
     customTitleArg = arg.slice('--title='.length);
+  } else if (arg === '--local') {
+    localCompress = true;
   } else if (arg === '-h' || arg === '--help') {
-    console.log('Usage: bun scripts/upload_to_r2.ts <path-to-video-file> [destination-filename] [--thumb <path-to-image>] [--title "Custom Title"]');
+    console.log('Usage: bun scripts/upload_to_r2.ts <path-to-video-file> [destination-filename] [--thumb <path-to-image>] [--title "Custom Title"] [--local]');
     process.exit(0);
   } else if (arg.startsWith('-')) {
     console.error(`Error: Unknown option '${arg}'.`);
@@ -48,7 +52,7 @@ inputFile = positionalArgs[0];
 destArg = positionalArgs[1];
 
 if (!inputFile) {
-  console.error('Usage: bun scripts/upload_to_r2.ts <path-to-video-file> [destination-filename] [--thumb <path-to-image>] [--title "Custom Title"]');
+  console.error('Usage: bun scripts/upload_to_r2.ts <path-to-video-file> [destination-filename] [--thumb <path-to-image>] [--title "Custom Title"] [--local]');
   process.exit(1);
 }
 
@@ -115,13 +119,14 @@ console.log('🖼️  Thumbnail:       thumbnail.png');
 console.log('📑 Chapters:        chapters.vtt');
 console.log('💬 Captions:        captions.vtt');
 console.log('📝 Summary:         summary.md');
-console.log('🗜️  Step 1: Compressing video with FFmpeg...');
+const compressMode = resolveCompressMode(localCompress);
+console.log(`🗜️  Step 1: Compressing video with FFmpeg ${compressMode === 'colab' ? 'on Google Colab' : 'locally'}...`);
 console.log('==========================================');
 
 const sh = (cmd: string, stdio: 'inherit' | 'ignore' = 'inherit') => execSync(cmd, { stdio });
 
 try {
-  sh(`ffmpeg -y -i "${resolvedInputFile}" -c:v libx264 -crf 18 -preset slow -c:a copy -movflags +faststart "${compressedFile}"`);
+  await compressVideo(resolvedInputFile, compressedFile, compressMode);
 
   console.log('==========================================');
   console.log('✅ Compression complete!');

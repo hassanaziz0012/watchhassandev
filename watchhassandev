@@ -56,8 +56,9 @@ Commands:
   delete          Delete all R2 files for a video by its UUID
 
 Command Details:
-  watchhassandev upload <path-to-video> [destination-filename] [--thumb <path>]
-    - Compresses video with FFmpeg (+faststart)
+  watchhassandev upload <path-to-video> [destination-filename] [--thumb <path>] [--local]
+    - Compresses video with FFmpeg (+faststart) on a Google Colab VM
+      (T4 GPU, or a Colab CPU VM if no T4 is free); --local compresses here
     - Generates thumbnail (or uses custom poster)
     - Transcribes captions with Groq Cloud Whisper
     - Generates chapters & summary with Claude via browserllm
@@ -66,12 +67,13 @@ Command Details:
   watchhassandev uploadphantom <path-to-video> [destination-slug] [options]
     - Uses pre-generated Phantom metadata (metadata.json, thumbnail)
     - Transcribes captions with Groq Cloud Whisper via Phantom (--max-words 10)
-    - Compresses video and formats WebVTT chapters from metadata
+    - Compresses video on a Google Colab VM and formats WebVTT chapters from metadata
     - Uploads all assets to Cloudflare R2 via rclone
     - Options:
         --thumb <path>      Path to custom thumbnail (auto-detects thumbnail.png/jpg)
         --metadata <path>   Path to metadata.json (default: in video directory)
         --dry-run           Process assets without uploading to Cloudflare R2
+        --local             Compress on this machine instead of Google Colab
 
   watchhassandev listfiles [options]
     - Lists video files in Cloudflare R2 with platform URLs, sizes, and dates

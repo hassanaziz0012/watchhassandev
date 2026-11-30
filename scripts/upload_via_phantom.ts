@@ -5,6 +5,7 @@ import os from 'os';
 import crypto from 'crypto';
 import { execSync } from 'child_process';
 import readline from 'readline';
+import { compressVideo, resolveCompressMode } from './lib/compress_video';
 
 /**
  * Asks a question via readline interface and returns the trimmed response
@@ -195,6 +196,7 @@ let customThumbArg: string | undefined;
 let customMetadataArg: string | undefined;
 let customTitleArg: string | undefined;
 let dryRun = false;
+let localCompress = false;
 const positionalArgs: string[] = [];
 
 for (let i = 0; i < args.length; i++) {
@@ -228,6 +230,8 @@ for (let i = 0; i < args.length; i++) {
     customTitleArg = arg.slice('--title='.length);
   } else if (arg === '--dry-run') {
     dryRun = true;
+  } else if (arg === '--local') {
+    localCompress = true;
   } else if (arg === '-h' || arg === '--help') {
     console.log(`
 Usage:
@@ -242,6 +246,7 @@ Options:
   --thumb <path>     Path to custom poster image / thumbnail (auto-detects 'thumbnail.png' in video folder if present)
   --metadata <path>  Path to metadata.json (default: metadata.json in video directory)
   --dry-run          Process and generate all assets without uploading to Cloudflare R2
+  --local            Compress on this machine instead of on a Google Colab VM (also: VIDEO_COMPRESS=local)
   -h, --help         Show this help message
 
 Examples:
@@ -430,6 +435,7 @@ if (!hasTimestamps) {
 }
 
 const timestamps = hasTimestamps ? rawTimestamps : [];
+const compressMode = resolveCompressMode(localCompress);
 
 // Create temporary directory for staging assets
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r2-phantom-upload-'));
@@ -445,9 +451,9 @@ const sh = (cmd: string, stdio: 'inherit' | 'ignore' = 'inherit') => execSync(cm
 
 try {
   // Step 1: Compress video
-  console.log('🗜️  Step 1: Compressing video with FFmpeg (+faststart)...');
+  console.log(`🗜️  Step 1: Compressing video with FFmpeg (+faststart) ${compressMode === 'colab' ? 'on Google Colab' : 'locally'}...`);
   console.log('==========================================');
-  sh(`ffmpeg -y -i "${resolvedVideoPath}" -c:v libx264 -crf 18 -preset slow -c:a copy -movflags +faststart "${compressedFile}"`);
+  await compressVideo(resolvedVideoPath, compressedFile, compressMode);
   console.log('✅ Video compression complete!');
 
   // Step 2: Thumbnail
