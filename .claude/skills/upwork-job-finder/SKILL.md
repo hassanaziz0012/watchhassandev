@@ -1,6 +1,6 @@
 ---
 name: upwork-job-finder
-description: Find fresh, high-quality Upwork jobs - client hire rate 70%+, no hire, no interviews, no invites, recently posted. Opens Chrome and the Upwork search by itself. Default AI automation or dev gigs. Read-only. Use when Hassan asks to find Upwork jobs or run the job finder.
+description: Use when the user asks to find fresh Upwork jobs.
 ---
 
 # Upwork Job Finder

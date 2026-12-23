@@ -1,6 +1,6 @@
 ---
 name: publish-loom
-description: Publish a freshly recorded Loom outreach video. Asks the user which exact recording in ~/Videos to use (never assumes the newest), moves it into a new folder under ~/Videos/Loom Outreach, renames it raw.mp4 (keeping its mistakes file), cuts out any mistakes the user gives ranges for, runs the Phantom processing pipeline, uploads the result to watch.hassandev.me, and reports the watch link plus any issues. Use when the user says they just recorded a video (or a Loom) and wants it processed, uploaded, or published.
+description: Use when the user asks to process or publish a new loom video to watchhassandev. 
 ---
 
 # Publish a Loom outreach video
