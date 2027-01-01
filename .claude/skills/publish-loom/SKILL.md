@@ -175,6 +175,7 @@ Issues:
 
 ## Rules
 
+- Backing up to YouTube and deleting local copies is done later by a scheduled job (`watchhassandev archive`), not by this skill.
 - Never delete anything: not `raw.mp4`, not `mistakes.txt`, not any other recording, not any uploaded video. Leave all the intermediate files in the project folder, including `cuts.txt`.
 - Never create `cuts.txt` from `mistakes.txt`. Only write ranges the user gave you.
 - Process and upload one video at a time, never two at once.

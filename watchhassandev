@@ -53,6 +53,7 @@ Commands:
   listfiles       List video files in Cloudflare R2 bucket
   storage         Show Cloudflare R2 bucket storage overview and usage
   stats           Display video stats from Google Sheet
+  archive         Back up videos to YouTube, then delete the local copies
   delete          Delete all R2 files for a video by its UUID
 
 Command Details:
@@ -108,6 +109,10 @@ Command Details:
         -y, --yes            Skip confirmation prompt
         --no-color           Disable ANSI color formatting
 
+  watchhassandev archive [--dry-run]
+    - Uploads published videos that aren't on YouTube yet (private)
+    - Deletes their local folders once YouTube has finished processing them
+
 Examples:
   watchhassandev upload ./demo.mp4
   watchhassandev upload ./demo.mp4 custom-name --thumb ./thumb.png
@@ -153,6 +158,9 @@ case "$COMMAND" in
         ;;
     stats|get-stats|getstats)
         exec bun run "${ENV_ARGS[@]}" "$PROJECT_DIR/scripts/get_stats.ts" "$@"
+        ;;
+    archive)
+        exec bun run "${ENV_ARGS[@]}" "$PROJECT_DIR/scripts/archive.ts" "$@"
         ;;
     delete|delete-video)
         exec bun run "${ENV_ARGS[@]}" "$PROJECT_DIR/scripts/delete_video.ts" "$@"

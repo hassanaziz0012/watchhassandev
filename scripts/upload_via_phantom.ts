@@ -539,6 +539,12 @@ try {
       sh(`rclone copyto --progress "${src}" "${destFolder}/${name}"`);
     }
 
+    // Lets `watchhassandev archive` know which local folder this upload came from
+    fs.writeFileSync(
+      path.join(videoDir, 'r2_upload.json'),
+      JSON.stringify({ slug: folderName, uploadedAt: new Date().toISOString() }, null, 2)
+    );
+
     console.log('==========================================');
     console.log('🎉 Successfully uploaded to Cloudflare R2!');
     console.log(`🏷️  Title:       ${title}`);
