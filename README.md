@@ -44,3 +44,9 @@ Non-secret vars live in `wrangler.jsonc`. Secrets are set once with `bunx wrangl
 ## Author
 
 Built by [Hassan Aziz](https://hassandev.me).
+
+## Backups
+
+Published videos stay in R2 for 90 days (a lifecycle rule on the bucket). `watchhassandev archive` uploads each one to
+YouTube as a private video, then deletes the local folder once YouTube has finished processing it, including
+`raw.mp4`. Maestro runs it daily. `--dry-run` shows what it would do.
