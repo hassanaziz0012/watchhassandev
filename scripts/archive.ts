@@ -13,7 +13,6 @@ import { resolveVideo } from '../lib/resolve-video';
 import { getOAuth2Client, parseChaptersFromVtt, TOKENS_DIR } from './lib/youtube';
 
 const OUTREACH_DIR = path.join(os.homedir(), 'Videos/Loom Outreach');
-const DOWNLOADS_DIR = path.join(os.homedir(), 'Videos/loom-backup');
 // On disk, not /tmp (which is RAM)
 const CACHE_DIR = path.join(os.homedir(), '.cache/watchhassandev-archive');
 const UPLOADS_FILE = path.join(TOKENS_DIR, 'youtube_uploads.json');
@@ -25,9 +24,8 @@ if (argv.includes('-h') || argv.includes('--help')) {
   console.log(`Usage: watchhassandev archive [--dry-run]
 
 Uploads every published Loom video that isn't on YouTube yet (private), then deletes the local
-copies of videos YouTube has finished processing:
-  ~/Videos/Loom Outreach/<folder>   (the whole folder, including raw.mp4)
-  ~/Videos/loom-backup/<slug>
+copies of videos YouTube has finished processing: the whole ~/Videos/Loom Outreach/<folder>,
+including raw.mp4.
 Folders that were never published are left alone.
 
   --dry-run   Show what would be uploaded and deleted, without doing either`);
@@ -126,7 +124,6 @@ async function main() {
     if (slug) addLocal(slug, folder);
     else unpublished.push(folder);
   }
-  for (const folder of subfolders(DOWNLOADS_DIR)) addLocal(path.basename(folder), folder);
 
   const slugs = [...new Set([...inR2, ...local.keys()])].sort();
   console.log(`📦 ${inR2.size} video(s) in R2, ${local.size} with local copies, ${Object.keys(uploads).length} recorded on YouTube`);
